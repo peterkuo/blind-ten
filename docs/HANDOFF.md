@@ -42,3 +42,9 @@
 ## 已知限制與下一步
 - 目前 `zh-TW` / `en` 以外的 16 語系遊戲內文案暫以英文顯示（符合 Beta 範圍）；正式版可再補齊其餘語系翻譯。
 - 發布後待主排程統一同步至 `webApps` 公開目錄。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/blind-ten](https://github.com/peterkuo/blind-ten)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/blind-ten/](https://peterkuo.github.io/blind-ten/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `3b5f62981b0d134ec4b107e9c9c569ec8bfa7fb6`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。

@@ -54,9 +54,12 @@ let ghost = null;
 let stats = loadStats();
 let muted = readKey(MUTE_KEY) === '1';
 let lastRun = null;
+let lastClearedSnapshot = null;
+let toastActionHandler = null;
 let resetArmedTimer = null;
 let toastTimer = null;
 let beatTimers = [];
+let activeAudioNodes = [];
 let goTimer = null;
 let blindTimer = null;
 let lockTimer = null;
@@ -101,25 +104,42 @@ function ensureAudio() {
   return audioCtx;
 }
 
+function stopScheduledAudio() {
+  for (const osc of activeAudioNodes) {
+    try { osc.stop(); } catch {}
+    try { osc.disconnect(); } catch {}
+  }
+  activeAudioNodes = [];
+}
+
+function playBeatToneAt(ctx, when, freq, duration = 0.065, gainPeak = 0.22) {
+  if (muted || !ctx) return;
+  try {
+    const startAt = Math.max(ctx.currentTime, when);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, startAt);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 0.72), startAt + duration);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, startAt + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + duration + 0.02);
+    activeAudioNodes.push(osc);
+    osc.onended = () => {
+      activeAudioNodes = activeAudioNodes.filter(n => n !== osc);
+    };
+  } catch {}
+}
+
 function playBeatTone(freq, duration = 0.065, gainPeak = 0.22) {
   if (muted) return;
   const ctx = ensureAudio();
   if (!ctx) return;
-  try {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 0.72), now + duration);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
-  } catch {}
+  playBeatToneAt(ctx, ctx.currentTime, freq, duration, gainPeak);
 }
 
 function playStopChime(tier) {
@@ -149,17 +169,41 @@ function playStopChime(tier) {
   } catch {}
 }
 
-function showToast(msg, ms = 1900) {
+function hideToast() {
   const node = el('toast');
-  node.textContent = msg;
-  node.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { node.hidden = true; }, ms);
+  toastActionHandler = null;
+  el('toastAction').hidden = true;
+  if (typeof node.hidePopover === 'function') {
+    try { node.hidePopover(); } catch {}
+  }
+  node.hidden = true;
+}
+
+function showToast(msg, ms = 1900, action = null) {
+  const node = el('toast');
+  el('toastText').textContent = msg;
+  const actionBtn = el('toastAction');
+  if (action && action.label && typeof action.onClick === 'function') {
+    toastActionHandler = action.onClick;
+    actionBtn.textContent = action.label;
+    actionBtn.hidden = false;
+  } else {
+    toastActionHandler = null;
+    actionBtn.hidden = true;
+  }
+  node.hidden = false;
+  if (typeof node.showPopover === 'function') {
+    try { node.showPopover(); } catch {}
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, ms);
 }
 
 function clearTimers() {
   for (const id of beatTimers) clearTimeout(id);
   beatTimers = [];
+  stopScheduledAudio();
   clearTimeout(goTimer);
   clearTimeout(blindTimer);
   clearTimeout(lockTimer);
@@ -214,9 +258,18 @@ function updateMetaReadouts() {
   el('bestReadout').textContent = bestAbs === null ? '—' : `±${E.formatSeconds(bestAbs)}`;
 }
 
+function isGhostMatchingCurrentMode(g = ghost) {
+  return Boolean(
+    g &&
+    g.mode === config.id &&
+    g.targetMs === config.targetMs &&
+    (config.id !== 'd' || g.date === config.date)
+  );
+}
+
 function updateGhostBanner() {
   const banner = el('ghostBanner');
-  if (!ghost) {
+  if (!isGhostMatchingCurrentMode(ghost)) {
     banner.hidden = true;
     return;
   }
@@ -493,22 +546,39 @@ function resetStageToIdle() {
 
 function startRun() {
   clearTimers();
-  ensureAudio();
+  if (document.activeElement?.tagName === 'INPUT') document.activeElement.blur();
+  const ctx = ensureAudio();
   el('resultPanel').hidden = true;
   el('clockDisplay').textContent = '0.000s';
   setPips(-1, -1);
   setPhase('countdown');
 
   const beatMs = config.beatMs;
+  const leadMs = 20;
   const runStart = performance.now();
 
-  // 4-beat count-in (1-2-3-4), then GO immediately at t = 4 * beatMs.
+  // Pre-schedule 4 count-in beats + GO tone directly on the WebAudio hardware clock (<0.1ms jitter).
+  if (ctx && !muted) {
+    const audioOrigin = ctx.currentTime + leadMs / 1000;
+    const beatSec = beatMs / 1000;
+    for (let i = 0; i < 4; i++) {
+      playBeatToneAt(
+        ctx,
+        audioOrigin + i * beatSec,
+        i === 3 ? 987.77 : 659.25,
+        i === 3 ? 0.095 : 0.065,
+        i === 3 ? 0.25 : 0.19
+      );
+    }
+    playBeatToneAt(ctx, audioOrigin + 4 * beatSec, 1174.66, 0.11, 0.22);
+  }
+
+  // 4-beat visual pips (1-2-3-4), then GO immediately at t = leadMs + 4 * beatMs.
   for (let i = 0; i < 4; i++) {
-    const delay = Math.max(0, i * beatMs - (performance.now() - runStart));
+    const delay = Math.max(0, leadMs + i * beatMs - (performance.now() - runStart));
     const id = setTimeout(() => {
       if (phase !== 'countdown') return;
       setPips(i, i - 1);
-      playBeatTone(i === 3 ? 987.77 : 659.25, i === 3 ? 0.095 : 0.065, i === 3 ? 0.25 : 0.19);
     }, delay);
     beatTimers.push(id);
   }
@@ -517,7 +587,6 @@ function startRun() {
     if (phase !== 'countdown') return;
     startPerf = performance.now();
     setPips(-1, 3);
-    playBeatTone(1174.66, 0.11, 0.22);
     setPhase('running');
 
     const tick = () => {
@@ -545,13 +614,24 @@ function startRun() {
         finishRun(config.maxMs, true);
       }
     }, config.maxMs);
-  }, beatMs * 4);
+  }, leadMs + beatMs * 4);
 }
 
 function finishRun(forcedElapsed = null, isTimeout = false) {
   const now = performance.now();
   const elapsedMs = forcedElapsed !== null ? Math.round(forcedElapsed) : Math.max(0, Math.round(now - startPerf));
   clearTimers();
+
+  // Guard against accidental stops before the 2.000s blind phase so junk runs don't pollute the scatter plot.
+  if (!isTimeout && forcedElapsed === null && elapsedMs < config.blindAtMs) {
+    setPips(-1, -1);
+    el('clockDisplay').textContent = '0.000s';
+    setPhase('idle');
+    el('stageHint').textContent = t('tooEarlyStop');
+    playBeatTone(210, 0.14, 0.18);
+    return;
+  }
+
   setPips(-1, 3);
 
   const recorded = E.recordAttempt(stats, config.id, config.targetMs, elapsedMs, config.date, Date.now());
@@ -605,6 +685,7 @@ function switchMode(nextMode, overrideDate = null) {
   config = E.getModeConfig(modeId, activeDate);
   updateModeButtons();
   updateMetaReadouts();
+  updateGhostBanner();
   renderHistory();
   resetStageToIdle();
 }
@@ -667,7 +748,26 @@ async function shareGhostLink() {
   if (location.protocol !== 'file:') {
     try { history.replaceState(null, '', hash); } catch {}
   }
-  const ok = await copyText(url);
+
+  const modeKey = lastRun.mode === 'q' ? 'modeQuick' : lastRun.mode === 'd' ? 'modeDaily' : 'modeClassic';
+  const cls = E.classifyError(lastRun.errMs);
+  const summary = t('shareText', {
+    mode: t(modeKey),
+    err: E.formatSignedError(lastRun.errMs),
+    title: t(cls.key)
+  });
+
+  if (typeof navigator.share === 'function' && location.protocol !== 'file:') {
+    try {
+      await navigator.share({ title: t('appTitle'), text: summary, url });
+      showToast(t('shareDone'));
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  const ok = await copyText(`${summary}\n${url}`);
   showToast(ok ? t('shareCopied') : t('shareCopyFail'));
 }
 
@@ -725,42 +825,69 @@ el('mute').onclick = () => {
   muted = !muted;
   writeKey(MUTE_KEY, muted ? '1' : '0');
   updateMuteUI();
-  if (!muted) playBeatTone(659.25, 0.05, 0.14);
+  if (muted) stopScheduledAudio();
+  else playBeatTone(659.25, 0.05, 0.14);
 };
 
 for (const id of ['modeC', 'modeQ', 'modeD']) {
   el(id).onclick = () => {
     const next = el(id).dataset.mode;
-    if (next === modeId && phase === 'idle') return;
+    if (next === modeId && phase === 'idle' && (next !== 'd' || activeDate === E.formatLocalDate())) return;
     switchMode(next);
   };
 }
 
 el('clearGhost').onclick = () => {
   ghost = null;
+  if (modeId === 'd') activeDate = E.formatLocalDate();
+  config = E.getModeConfig(modeId, activeDate);
+  updateMetaReadouts();
   updateGhostBanner();
+  renderHistory();
   if (location.protocol !== 'file:') {
     history.replaceState(null, '', location.pathname + location.search);
   }
-  if (lastRun && phase === 'result') renderResult(lastRun);
+  if (lastRun && phase === 'result' && lastRun.mode === config.id && lastRun.targetMs === config.targetMs &&
+      (config.id !== 'd' || lastRun.date === config.date)) {
+    renderResult(lastRun);
+  } else {
+    resetStageToIdle();
+  }
 };
 
-// Use pointerdown for zero-latency stop response; suppress duplicate synthetic click.
-let ignoreClickUntil = 0;
-el('actionBtn').addEventListener('pointerdown', e => {
+// Use pointerdown for zero-latency stop response; reliably suppress its trailing synthetic click even after long holds.
+let suppressNextClick = false;
+let clickGuardTimer = null;
+const actionBtn = el('actionBtn');
+actionBtn.addEventListener('pointerdown', e => {
   if (e.button !== 0 && e.pointerType === 'mouse') return;
-  if (el('actionBtn').disabled) return;
+  if (actionBtn.disabled) return;
   e.preventDefault();
-  ignoreClickUntil = performance.now() + 450;
+  clearTimeout(clickGuardTimer);
+  suppressNextClick = true;
   handleActionPress();
 });
-el('actionBtn').addEventListener('click', e => {
-  if (performance.now() < ignoreClickUntil) {
+const releaseClickGuard = () => {
+  clearTimeout(clickGuardTimer);
+  clickGuardTimer = setTimeout(() => { suppressNextClick = false; }, 120);
+};
+actionBtn.addEventListener('pointerup', releaseClickGuard);
+actionBtn.addEventListener('pointercancel', releaseClickGuard);
+actionBtn.addEventListener('click', e => {
+  if (suppressNextClick) {
+    suppressNextClick = false;
+    clearTimeout(clickGuardTimer);
     e.preventDefault();
     return;
   }
   handleActionPress();
 });
+
+el('toastAction').onclick = () => {
+  const fn = toastActionHandler;
+  hideToast();
+  if (fn) fn();
+};
 
 el('shareBtn').onclick = () => { shareGhostLink(); };
 
@@ -785,14 +912,40 @@ el('resetHistory').onclick = () => {
   clearTimeout(resetArmedTimer);
   btn.classList.remove('is-armed');
   btn.textContent = t('historyReset');
-  stats.history[config.id] = [];
-  if (config.id === 'd' && config.date) delete stats.best.d[config.date];
-  else stats.best[config.id] = null;
+  const clearedMode = config.id;
+  const clearedDate = config.date;
+  lastClearedSnapshot = {
+    mode: clearedMode,
+    date: clearedDate,
+    history: [...(stats.history[clearedMode] || [])],
+    best: clearedMode === 'd' && clearedDate ? stats.best.d[clearedDate] : stats.best[clearedMode]
+  };
+  stats.history[clearedMode] = [];
+  if (clearedMode === 'd' && clearedDate) delete stats.best.d[clearedDate];
+  else stats.best[clearedMode] = null;
   saveStats();
   lastRun = null;
   updateMetaReadouts();
   renderHistory();
   resetStageToIdle();
+  showToast(t('historyCleared'), 5000, {
+    label: t('undoBtn'),
+    onClick: () => {
+      if (!lastClearedSnapshot) return;
+      const snap = lastClearedSnapshot;
+      lastClearedSnapshot = null;
+      stats.history[snap.mode] = snap.history;
+      if (snap.mode === 'd' && snap.date) {
+        if (snap.best !== undefined) stats.best.d[snap.date] = snap.best;
+      } else {
+        stats.best[snap.mode] = snap.best;
+      }
+      saveStats();
+      updateMetaReadouts();
+      renderHistory();
+      showToast(t('historyRestored'));
+    }
+  });
 };
 
 // Keyboard shortcuts: Space to start/stop/retry, M to toggle mute

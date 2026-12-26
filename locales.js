@@ -90,7 +90,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -181,7 +187,13 @@ const messages = {
     "copyUrlHint": "複製連結",
     "dailyTag": "每日",
     "dailyReadyNote": "全球今日同種子目標與節拍速度",
-    "ghostMarkHint": "對決模式"
+    "ghostMarkHint": "對決模式",
+    "shareText": "盲數十秒 {mode}｜{err}（{title}）來超越我的幽靈：",
+    "shareDone": "已開啟分享面板",
+    "tooEarlyStop": "未滿 2 秒已取消，未計入紀錄。",
+    "historyCleared": "已清空紀錄",
+    "undoBtn": "復原",
+    "historyRestored": "已復原紀錄"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -272,7 +284,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "盲数十秒 {mode}｜{err}（{title}）来超越我的幽灵：",
+    "shareDone": "已打开分享面板",
+    "tooEarlyStop": "未满 2 秒已取消，未计入记录。",
+    "historyCleared": "已清空记录",
+    "undoBtn": "撤销",
+    "historyRestored": "已恢复记录"
   },
   "ja": {
     "name": "日本語",
@@ -363,7 +381,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "ko": {
     "name": "한국어",
@@ -454,7 +478,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "es": {
     "name": "Español",
@@ -545,7 +575,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "pt": {
     "name": "Português",
@@ -636,7 +672,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "fr": {
     "name": "Français",
@@ -727,7 +769,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "de": {
     "name": "Deutsch",
@@ -818,7 +866,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "it": {
     "name": "Italiano",
@@ -909,7 +963,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "ru": {
     "name": "Русский",
@@ -1000,7 +1060,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "tr": {
     "name": "Türkçe",
@@ -1091,7 +1157,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "ar": {
     "name": "العربية",
@@ -1182,7 +1254,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1273,7 +1351,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "bn": {
     "name": "বাংলা",
@@ -1364,7 +1448,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1455,7 +1545,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1546,7 +1642,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   },
   "th": {
     "name": "ไทย",
@@ -1637,7 +1739,13 @@ const messages = {
     "copyUrlHint": "Copy link",
     "dailyTag": "Daily",
     "dailyReadyNote": "Same target & tempo worldwide today",
-    "ghostMarkHint": "Challenge active"
+    "ghostMarkHint": "Challenge active",
+    "shareText": "Blind Ten {mode} · {err} ({title}) — Beat my ghost:",
+    "shareDone": "Challenge shared",
+    "tooEarlyStop": "Stopped before 2s blind phase — run not logged.",
+    "historyCleared": "Log cleared",
+    "undoBtn": "Undo",
+    "historyRestored": "Log restored"
   }
 };
 

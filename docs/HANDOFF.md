@@ -48,3 +48,17 @@
 - **正式網址 / Pages**：[https://peterkuo.github.io/blind-ten/](https://peterkuo.github.io/blind-ten/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `3b5f62981b0d134ec4b107e9c9c569ec8bfa7fb6`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 審查修繕紀錄（`v002`，2026-12-26）
+- **依據**：`docs/REVIEW.md`（原評分 82/100）Top 3 與全部 4 項邏輯漏洞，並落實 R098（Top Layer Toast）、R099（清空紀錄 Undo 復原）、R100（44px 觸控熱區）。
+- **核心改動**：
+  1. **解除手機觸控捲動鎖死＋防長按誤重開**：`style.css` 將 `body` 與互動控件的 `touch-action: none` 改為 `manipulation`，並將 `.link-btn` / `.reset-btn` 熱區補至 `44px`、`.beat-pip` 加大至 `13px`；`app.js` 改以 `pointerdown`＋`pointerup`/`pointercancel` 狀態守衛取代固定 450ms 時間窗，杜絕長按停錶放手誤開下一局。
+  2. **消滅主按鈕跳位＋首屏 80/20 減法**：將 `#resultPanel` 移出 `.stage` 改置於 `#actionBtn` 下方獨立卡片，並將 `.share-bar`（暱稱輸入＋分享鍵）收進 `#resultPanel`，首屏無灰掉的分享列且連刷全程 `#actionBtn` 座標不跳動。
+  3. **分享戰報文案＋`navigator.share`＋幽靈狀態修正**：`shareGhostLink()` 優先呼叫手機原生 `navigator.share` 並附極簡戰報文案（不支援則複製文案＋網址）；修正 `#clearGhost` 退出昨日每日幽靈對決時未切回今日 `activeDate` 的問題，以及跨模式切換時 `#ghostBanner` 滯留問題。
+  4. **精準預排節拍＋防污染保護＋Top Layer Undo Toast**：4 拍預備與 GO 改用 `audioCtx.currentTime` 預排消抖動（取消／靜音即時停音）；未滿 `2.000s` 盲區前手滑停錶取消不寫入散佈圖；`#toast` 改為 `popover="manual"` Top Layer 並支援清空紀錄後 5 秒一鍵「復原」；18 語系補齊 6 個新鍵值並重建 `offline.html`。
+- **驗收結果（`v002`）**：
+  - `node tools/prepare-preview.mjs`：`Preview v002`（同步重建 `offline.html`）。
+  - `node --check *.js`：全部 JS 檔通過。
+  - `node --test tools/verify.mjs`：**19/19 PASS**。
+  - `stability-lint.mjs blind-ten`：**0 error(s), 0 warn(s)**。
+  - `stability-smoke.mjs blind-ten`：**5/5 gates PASS**。

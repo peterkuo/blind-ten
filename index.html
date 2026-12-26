@@ -30,7 +30,7 @@
       <div class="brand">
         <strong id="appTitle" data-text="appTitle">Blind Ten</strong>
         <span class="meta-row" dir="ltr">
-          <small id="version">v001 · Beta</small>
+          <small id="version">v002 · Beta</small>
           <small class="credit">by TaiOne</small>
         </span>
       </div>
@@ -98,19 +98,6 @@
       </div>
 
       <p id="stageHint" class="stage-hint" role="status" aria-live="polite" data-text="readyHint">4-beat count-in, then the clock turns dark at 2s.</p>
-
-      <div id="resultPanel" class="result-panel" hidden>
-        <div class="result-top">
-          <span id="errorReadout" class="error-badge" dir="ltr">±0.000s</span>
-          <span id="rankTitle" class="rank-title"></span>
-          <span id="bestBadge" class="new-best" data-text="newBest" hidden>New best</span>
-        </div>
-        <p id="duelVerdict" class="duel-verdict" hidden></p>
-        <div class="ruler-wrap">
-          <svg id="rulerSvg" class="ruler-svg" viewBox="0 0 600 92" role="img" aria-label="Millisecond ruler"></svg>
-          <p id="rulerCaption" class="ruler-caption"></p>
-        </div>
-      </div>
     </section>
 
     <div class="trigger-wrap">
@@ -120,16 +107,28 @@
       </button>
     </div>
 
-    <div class="share-bar">
-      <input id="playerName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" aria-label="Nickname for ghost link" placeholder="Nickname (optional)">
-      <button id="shareBtn" type="button" class="share-btn" disabled>
-        <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1.5-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span data-text="shareBtn">Share ghost link</span>
-      </button>
-    </div>
+    <section id="resultPanel" class="result-panel" aria-label="Run result" hidden>
+      <div class="result-top">
+        <span id="errorReadout" class="error-badge" dir="ltr">±0.000s</span>
+        <span id="rankTitle" class="rank-title"></span>
+        <span id="bestBadge" class="new-best" data-text="newBest" hidden>New best</span>
+      </div>
+      <p id="duelVerdict" class="duel-verdict" hidden></p>
+      <div class="ruler-wrap">
+        <svg id="rulerSvg" class="ruler-svg" viewBox="0 0 600 92" role="img" aria-label="Millisecond ruler"></svg>
+        <p id="rulerCaption" class="ruler-caption"></p>
+      </div>
+      <div class="share-bar">
+        <input id="playerName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" aria-label="Nickname for ghost link" placeholder="Nickname (optional)">
+        <button id="shareBtn" type="button" class="share-btn" disabled>
+          <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1.5-1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span data-text="shareBtn">Share ghost link</span>
+        </button>
+      </div>
+    </section>
 
     <section class="history-card" aria-labelledby="historyTitle">
       <div class="history-head">
@@ -146,7 +145,10 @@
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastAction" type="button" class="toast-action" hidden></button>
+  </div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog">
